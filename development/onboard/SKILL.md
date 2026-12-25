@@ -38,14 +38,14 @@ Inspect the environment (`git remote -v`, existing `WORKSPACE.md`, `$AGENT_HOME_
 
 1. **PM Platform:** Probe installed MCPs, plugins, and CLIs (ClickUp, Jira, Linear, GitHub/GitLab Issues, Local Markdown) and confirm.
 2. **Documentation Tools:** Probe doc tools (Notion, Obsidian, Confluence, Google Docs, Local Markdown) and verify read access; if restricted, set `accessStatus: manual-export-fallback` (`<contextHub>/<feature>/FSD.md` + `.misc/`).
-3. **VCS Host:** Detect host from `git remote -v`, probe CLI/plugin + auth (`gh auth status` / `glab auth status`), and offer install/auth steps if missing.
+3. **VCS Host & Optional API Client:** Detect host from `git remote -v`, probe CLI/plugin + auth (`gh auth status` / `glab auth status`), and offer install/auth steps if missing. Optionally probe local API client tooling (`bru --version` / `@usebruno/mcp`, `inso --version`, `ffmpeg -version`) if the repo has a Backend/Full-Stack layer.
 
 ## Step 3: Conventions, Verification, Runtime & Optional `featureMap`
 
 Confirm (inheriting `WORKSPACE.md` defaults where present):
 1. **Branching, Commits & PR/MR:** Branching (`feat/<parent_task_id>` or `feat/<subtask_id>`, no slug enrichment), conventional commits, Draft PR/MR default, title normalization, preview confirmation, and `HANDOFF.md`-only URL writeback.
 2. **Verification Commands:** Targeted test, full service/repo test, typecheck, lint (or external harness path if already configured).
-3. **Runtime Verification (`feature-verify`):** `layer`, `devCommand`, `baseUrl`, `healthcheck`, `authNote`, `backendMutability` (`local-disposable` | `shared-staging` | `mocked`), plus an optional starter **`featureMap`** (core routes/endpoints → source files → verification probes).
+3. **Runtime Verification (`feature-verify`):** `layer`, `devCommand`, `baseUrl`, `healthcheck`, `authNote`, `backendMutability` (`local-disposable` | `shared-staging` | `mocked`), **`proofCapture`** (`auto` | `screenshot` | `gif` | `video` | `off`, `maxSizeMb`, optional `redactSelectors`), optional **`apiClient`** (`bruno` | `insomnia` | `newman` | `none`, `interface`, `collectionPath`, `defaultEnv`, `skipHeaders`), plus an optional starter **`featureMap`** (core routes/endpoints → source files → verification probes).
 4. **Pre-Commit Gates (`quality-gate`):** Toggle `standardsAudit`, `featureVerify`, and `securityAudit` (all `enabled` by default).
 
 ## Step 4: Repository Reviewers, Persist & Optional Handoff

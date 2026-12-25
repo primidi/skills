@@ -18,6 +18,16 @@ Use these title rules, host CLI commands, and description template with [SKILL.m
 ## 2. Host CLI Commands
 
 ### GitLab (`glab`)
+
+#### Optional: Upload `evidenceArtifacts[]` via GitLab Project Uploads API
+Upload each sanitized proof file (`.png`, `.gif`, `.webm`, `.html`) **before** `glab mr create` and embed the returned `markdown` field under `### Visual Proof`:
+```powershell
+# Upload one proof artifact and capture its GitLab markdown link (`![label](/uploads/...)`)
+$upload = glab api --method POST "projects/:id/uploads" -F "file=@<local_artifact_path>" | ConvertFrom-Json
+$upload.markdown
+```
+*(Verify each file is redacted and ≤ `maxSizeMb` before uploading.)*
+
 ```powershell
 glab mr create `
   --source-branch "<source>" `
@@ -32,6 +42,7 @@ glab mr create `
 ```
 
 ### GitHub (`gh`)
+*(GitHub has no public REST/GraphQL API to upload PR body media attachments. Create the Draft PR with a `### Visual Proof` placeholder and return the exact local `<proofDir>` paths so the user can drag-and-drop them in 2 seconds before marking the PR Ready.)*
 ```powershell
 gh pr create `
   --head "<source>" `
@@ -44,7 +55,7 @@ gh pr create `
 ```
 
 ### Bitbucket / Other
-- Use the configured Bitbucket CLI/MCP if installed, or output the exact pre-filled PR title, reviewer(s), and markdown description along with the compare URL so the user can open it in one click.
+- Use the configured Bitbucket CLI/MCP if installed, or output the exact pre-filled PR title, reviewer(s), and markdown description along with the compare URL and local `<proofDir>` paths for drag-and-drop attachment.
 
 ---
 
@@ -69,4 +80,8 @@ Write to a temporary/scratch file before invoking the host CLI:
 - **Standards & Spec (`standards-audit`):** `<0 hard violations, N judgement calls triaged, 0 spec gaps>`
 - **Feature Verify (`feature-verify`):** `<PASS (Live) | PASS (Ephemeral / Mocked I/O)>` — `<summary of probes / browser flows>`
 - **Security (`security-audit`):** `<0 Critical/High findings; external-only clean tree>`
+
+### Visual Proof *(Include when `evidenceArtifacts[]` is non-empty)*
+<!-- GitLab: embed returned ![label](/uploads/...) links directly. GitHub/Bitbucket: keep placeholder checklist for Draft PR drag-and-drop handoff. -->
+- **<Flow / Endpoint Label>:** `![<label>](/uploads/...)` *(or `<!-- Attach: <localPath> -->`)*
 ```

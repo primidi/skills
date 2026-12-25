@@ -61,12 +61,12 @@ Every skill in `development/` resolves `<HOME_REPO>` (`WORKSPACE.md` `homeRepoPa
 ### `WorkspaceConfig` (`WORKSPACE.md`)
 - **Producer:** `home-repo-init` / `onboard`
 - **Consumers:** All `development/` skills
-- **Fields:** `contextHubPath`, `homeRepoPath` (optional), `envVarName` (optional, default `AGENT_HOME_ROOT`), `externalPlaywrightPath` (optional external Playwright dir for zero-repo-pollution FE verification), `defaultPolicyMode`, `pmPlatform` (`provider`, `interface`), `docTool` (`provider`, `interface`, `accessStatus`: `ok` | `manual-export-fallback`), `defaultConventions` (`branching`, `commits`, `changeRequest`).
+- **Fields:** `contextHubPath`, `homeRepoPath` (optional), `envVarName` (optional, default `AGENT_HOME_ROOT`), `externalPlaywrightPath` (optional external Playwright dir for zero-repo-pollution FE & Bruno-report proof verification), `ffmpegAvailable` (optional bool for `.webm` -> `.gif` conversion), `defaultPolicyMode`, `pmPlatform` (`provider`, `interface`), `docTool` (`provider`, `interface`, `accessStatus`: `ok` | `manual-export-fallback`), `apiClient` (optional: `provider`: `bruno` | `insomnia` | `newman` | `none`, `interface`: `mcp+cli` | `cli` | `none`, `skipHeaders[]`), `defaultConventions` (`branching`, `commits`, `changeRequest`).
 
 ### `RepoProfile` (`PROFILE.md`)
 - **Producer:** `onboard` *(optional `readinessScorecard` and `externalHarness` updated by `repo-readiness`)*
 - **Consumers:** All `development/` skills
-- **Fields:** `repoName`, `policyMode`, `vcsHost` (`github` | `gitlab` | `bitbucket` | `other`, `cli`, `authenticated`), `defaultTargetBranch`, `verificationCommands` (`targetedTest`, `fullTest`, `typecheck`, `lint`, optional `externalHarness`), `runtimeVerify` (`layer`: `frontend` | `backend` | `fullstack` | `library`, `devCommand`, `baseUrl`, `healthcheck`, `authNote`, `backendMutability`: `local-disposable` | `shared-staging` | `mocked`), `preCommitGates` (`standardsAudit`, `featureVerify`, `securityAudit`), `readOnlyStandards[]`, `readinessScorecard` (optional: Build/Tests/Lint/Runtime/Footguns/HarnessDrift), `featureMap[]` (optional: `feature` → `routes/endpoints` → `files` → `verifyProbe`), `conventionOverrides`, `reviewers[]`, `defaultAssignee`.
+- **Fields:** `repoName`, `policyMode`, `vcsHost` (`github` | `gitlab` | `bitbucket` | `other`, `cli`, `authenticated`), `defaultTargetBranch`, `verificationCommands` (`targetedTest`, `fullTest`, `typecheck`, `lint`, optional `externalHarness`), `runtimeVerify` (`layer`: `frontend` | `backend` | `fullstack` | `library`, `devCommand`, `baseUrl`, `healthcheck`, `authNote`, `backendMutability`: `local-disposable` | `shared-staging` | `mocked`, `proofCapture`: `{ mode: 'auto' | 'screenshot' | 'gif' | 'video' | 'off', maxSizeMb, redactSelectors[] }`, optional `apiClient`: `{ provider, interface, collectionPath, defaultEnv, skipHeaders[] }`), `preCommitGates` (`standardsAudit`, `featureVerify`, `securityAudit`), `readOnlyStandards[]`, `readinessScorecard` (optional: Build/Tests/Lint/Runtime/Footguns/HarnessDrift), `featureMap[]` (optional: `feature` → `routes/endpoints` → `files` → `verifyProbe`), `conventionOverrides`, `reviewers[]`, `defaultAssignee`.
 
 ### `TaskSuite` (`TASK.md`, `PLAN.md`, `HANDOFF.md`)
 - **Producer:** `task-setup` (updated continuously by `task-workflow-and-continuity`, `pr-create`, and `branch-sync`)
@@ -79,7 +79,7 @@ Every skill in `development/` resolves `<HOME_REPO>` (`WORKSPACE.md` `homeRepoPa
 - **Fields:** `standardsHardViolations[]`, `standardsJudgementCalls[]`, `specMissingOrWrong[]`, `specScopeCreep[]` (each with `file:line` and rule/spec citation).
 
 ### `FunctionalVerifyResult` (Output of `feature-verify`)
-- **Fields:** `verdict` (`PASS (Live)` | `PASS (Ephemeral / Mocked I/O)` | `BLOCKED / PARTIAL`), `mode` (`frontend` | `backend` | `fullstack` | `cli`), `liveCollaborators[]`, `mockedCollaborators[]`, `probeTable[]` (route/endpoint, expected vs actual status/state, envelope/DOM check), `consoleErrors`, `unexpectedNetworkErrors`.
+- **Fields:** `verdict` (`PASS (Live)` | `PASS (Ephemeral / Mocked I/O)` | `BLOCKED / PARTIAL`), `mode` (`frontend` | `backend` | `fullstack` | `cli`), `liveCollaborators[]`, `mockedCollaborators[]`, `probeTable[]` (route/endpoint, expected vs actual status/state, envelope/DOM check), `evidenceArtifacts[]` (optional: `{ label, type: 'screenshot' | 'video' | 'gif' | 'html' | 'transcript', localPath, hostedUrl?, flow }`, stored outside repo in `<contextHub>/<feature>/<task_id>/proof/` or `<artifactDir>/scratch/proof/`), `consoleErrors`, `unexpectedNetworkErrors`.
 
 ### `SecurityAuditResult` (Output of `security-audit`)
 - **Fields:** `findingsBySeverity` (`Critical` | `High` | `Medium` | `Low` with `file:line`, failure scenario, minimal fix), `externalOnlyBoundaryClean` (`pass` | `fail`).
@@ -94,7 +94,7 @@ Every skill in `development/` resolves `<HOME_REPO>` (`WORKSPACE.md` `homeRepoPa
 - **Fields:** `reproductionCommand`, `minimalRepro`, `hypotheses[]`, `rootCause` (`file:line`), `minimalFix`, `regressionTest` (proved failing before fix, passing after), `compoundCandidate` (optional).
 
 ### `ChangeRequestDraft` (Output of `pr-create`)
-- **Fields:** `status` (`draft` by default), `title` (`<development_type>: <summary> #<task_id>`), `sourceBranch`, `targetBranch`, `assignee`, `reviewers[]`, `description` (`Summary`, `Changes`, `Verification` incl. `QualityGateReport`), `url` (persisted back into `HANDOFF.md`).
+- **Fields:** `status` (`draft` by default), `title` (`<development_type>: <summary> #<task_id>`), `sourceBranch`, `targetBranch`, `assignee`, `reviewers[]`, `description` (`Summary`, `Changes`, `Verification` incl. `QualityGateReport` and `Visual Proof` embeds/handoff), `evidenceAttachments[]` (optional: uploaded GitLab URLs or GitHub/Bitbucket Draft local-path handoff), `url` (persisted back into `HANDOFF.md`).
 
 ### `MergeSyncReport` (Output of `branch-sync`)
 - **Fields:** `targetBranch`, `incomingCommits[]`, `runtimeContractImpacts[]`, `conflictsResolved[]`, `crossModuleVerification`, `mergeIntegrityReview`, `mergeCommitSha`.

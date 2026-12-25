@@ -41,6 +41,8 @@ Load Sections 1–2 for the **Full Harness** tier, and Section 3 (`tools/playwri
 - **Healthcheck Path:** `<e.g. /health | / | none>`
 - **Auth / Mock Note:** `<how local auth or mocking works>`
 - **Backend Mutability:** `local-disposable` | `shared-staging` | `mocked`
+- **Proof Capture:** `auto` | `screenshot` | `gif` | `video` | `off` (`maxSizeMb: 10`; `redactSelectors: none`)
+- **API Client (Optional):** `bruno` (`mcp+cli`, collection: `<HOME_REPO>/repos/<repo_name>/bruno`, env: `local`) | `insomnia` | `newman` | `none`
 
 ## Pre-Commit Gates (`quality-gate`)
 - **Standards Audit (`standards-audit`):** `enabled` | `disabled`

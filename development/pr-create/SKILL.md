@@ -16,7 +16,7 @@ Create a host-agnostic **Draft** Pull Request or Merge Request following [DOMAIN
 ## 1. Gather Context
 
 1. Load `PROFILE.md` and `WORKSPACE.md` (host, CLI, default target branch, assignee, reviewers, title/flag conventions).
-2. Read the active `TaskSuite` (`TASK.md`, `HANDOFF.md`, including the latest `QualityGateReport`) if present, plus `git status -sb`, current branch, and `git log <target>..HEAD --oneline`.
+2. Read the active `TaskSuite` (`TASK.md`, `HANDOFF.md`, including the latest `QualityGateReport` and any `evidenceArtifacts[]` paths) if present, plus `git status -sb`, current branch, and `git log <target>..HEAD --oneline`.
 3. Verify the working tree is clean (`git status -sb`) and commits exist ahead of the target branch. **Reuse** the verified `QualityGateReport` and clean-tree boundary status from `HANDOFF.md` rather than re-running mechanical checks or re-dumping verbose logs; check `git status --short` entries via `node "<HOME_REPO>/core/audit-check.ts" --cwd <repo-path> --target <path>` **only** when invoked standalone without a fresh `QualityGateReport` (Lite fallback: `git status -sb`).
 
 ## 2. Derive Change Request Fields
@@ -42,11 +42,15 @@ Write the `Summary / Changes / Verification` description (including the compact 
 - **Branches:** `<source>` -> `<target>`
 - **Assignee:** `@<user>` | **Reviewer(s):** `@<reviewer(s)>`
 - **Description summary:** 1–2 line overview
+- **Visual Proof (`evidenceArtifacts[]`):** List artifact labels + files to be uploaded (**GitLab**) or handed off for Draft drag-and-drop (**GitHub / Bitbucket**), or `none`
 
 Wait for user approval (or title/field tweaks).
 
-## 4. Push, Create & Record
+## 4. Push, Attach Proof, Create & Record
 
 1. Push branch upstream if not yet pushed or behind local `HEAD` (`git push -u origin <source>`).
-2. Execute the host CLI command from [REFERENCE.md](REFERENCE.md) (`glab mr create --draft ...` or `gh pr create --draft ...`).
-3. **Post-Creation:** Automatically record the returned PR/MR URL in `HANDOFF.md` (do **not** modify the PM tracker unless explicitly requested) and return the URL to the user.
+2. **Attach Tangible Proof (Host-Specific, Zero Repo Pollution):**
+   - **GitLab (`glab`):** Upload each verified artifact in `evidenceArtifacts[]` via GitLab's native Project Uploads API (`POST /api/v4/projects/:id/uploads`, see [REFERENCE.md](REFERENCE.md)), collect the returned Markdown links (`![label](/uploads/...)`), and embed them under `### Visual Proof` in the temporary description file before creating the MR.
+   - **GitHub / Bitbucket (Draft Handoff):** Include a `### Visual Proof` checklist/placeholder in the Draft PR body and print the exact local `<proofDir>` file paths in your reply so the user can drag-and-drop them into the Draft PR before marking it Ready. Never commit verification media into the repository branch.
+3. Execute the host CLI command from [REFERENCE.md](REFERENCE.md) (`glab mr create --draft ...` or `gh pr create --draft ...`).
+4. **Post-Creation:** Automatically record the returned PR/MR URL (and any uploaded `hostedUrl`s) in `HANDOFF.md` (do **not** modify the PM tracker unless explicitly requested) and return the URL (plus `<proofDir>` paths for GitHub/Bitbucket handoff) to the user.

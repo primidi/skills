@@ -91,6 +91,7 @@ A small, vendor-neutral, auditor-safe Home Repo that manages per-repository poli
 - **Home Repo Env Var:** `AGENT_HOME_ROOT`
 - **Home Repo Tier:** `lite` | `full-harness`
 - **External Playwright Path:** `<HOME_REPO_PATH>/tools/playwright or none>`
+- **FFmpeg Available (GIF Proof):** `yes` | `no`
 - **Default Policy Mode:** `external-only`
 
 ## Tools
@@ -101,6 +102,9 @@ A small, vendor-neutral, auditor-safe Home Repo that manages per-repository poli
   - **Interface:** `<MCP | Plugin | Local>`
   - **Access Status:** `<ok | manual-export-fallback>`
   - **Manual Export Path:** `<contextHub>/<feature>/FSD.md` (+ `.misc/` for images/assets)
+- **API Client (Optional — Backend `feature-verify`):** `<bruno | insomnia | newman | none>`
+  - **Interface:** `<mcp+cli | cli | none>`
+  - **Skip Headers:** `Authorization, Cookie, Set-Cookie, X-API-Key`
 
 ## Default Conventions
 - **Branching:** `feat/<parent_task_id>` (single-repo parent or multi-repo parent with multiple coupled subtasks in the same repo) | `feat/<subtask_id>` (multi-repo parent with a single subtask in this repo); no slug enrichment
@@ -210,6 +214,8 @@ _None yet — populate as real repositories are onboarded._
 - **Healthcheck Path:** `<e.g. /health | / | none>`
 - **Auth / Mock Note:** `<how local auth or mocking works>`
 - **Backend Mutability:** `local-disposable` | `shared-staging` | `mocked`
+- **Proof Capture:** `auto` | `screenshot` | `gif` | `video` | `off` (`maxSizeMb: 10`; `redactSelectors: none`)
+- **API Client (Optional):** `bruno` (`mcp+cli`, collection: `<HOME_REPO>/repos/<repo_name>/bruno`, env: `local`) | `insomnia` | `newman` | `none`
 
 ## Pre-Commit Gates (`quality-gate`)
 - **Standards Audit (`standards-audit`):** `enabled`

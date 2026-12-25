@@ -42,6 +42,7 @@ Keep compact so it pastes cleanly into `HANDOFF.md` and `pr-create`:
   - Lint / AST rules: `<cmd>` — `0 errors`
 - **Standards & Spec (`standards-audit`):** `<0 hard violations, N judgement calls, 0 spec gaps>`
 - **Feature Verify (`feature-verify`):** `<PASS (Live) | PASS (Ephemeral / Mocked I/O) | BLOCKED / PARTIAL>` — `<X/X probes or flows passed; Live: [...]; Mocked: [...]>`
+- **Evidence Artifacts (Optional, from `feature-verify`):** `<label (type): <localPath> | none>`
 - **Security & Boundary (`security-audit`):** `<0 Critical/High findings; external-only clean tree: PASS>`
 - **Judgement Triage:**
   - `<finding>` → `Applied` / `Skipped (<reason>)`

@@ -28,6 +28,7 @@ Store in `<HOME_REPO>/WORKSPACE.md` or `<CONTEXT_HUB>/WORKSPACE.md`:
 - **Home Repo:** `<path-to-home-repo or none>`
 - **Home Repo Env Var:** `AGENT_HOME_ROOT` *(or custom env var configured via `home-repo-init`)*
 - **External Playwright Path:** `<path-to-external-playwright-dir e.g. <HOME_REPO>/tools/playwright or none>`
+- **FFmpeg Available (GIF Proof):** `yes` | `no` *(optional — converts Playwright `.webm` -> `.gif`; falls back to `.webm` + `.png` when `no`)*
 - **Default Policy Mode:** `external-only` | `in-repo`
 
 ## Tools
@@ -38,6 +39,9 @@ Store in `<HOME_REPO>/WORKSPACE.md` or `<CONTEXT_HUB>/WORKSPACE.md`:
   - **Interface:** `<MCP | Plugin | Local>`
   - **Access Status:** `<ok | manual-export-fallback>`
   - **Manual Export Path:** `<contextHub>/<feature>/FSD.md` (+ `.misc/` for images/assets)
+- **API Client (Optional — Backend `feature-verify`):** `<bruno | insomnia | newman | none>`
+  - **Interface:** `<mcp+cli | cli | none>`
+  - **Skip Headers:** `Authorization, Cookie, Set-Cookie, X-API-Key`
 
 ## Default Conventions
 - **Branching:** `feat/<parent_task_id>` (single-repo parent or multi-repo parent with multiple coupled subtasks in the same repo) | `feat/<subtask_id>` (multi-repo parent with a single subtask in this repo); no slug enrichment
@@ -86,6 +90,8 @@ Store in `<HOME_REPO>/repos/<repo_name>/PROFILE.md`, `<CONTEXT_HUB>/_repos/<repo
 - **Healthcheck Path:** `<e.g. /health or / or none>`
 - **Auth / Mock Note:** `<e.g. local mock mode, test login route, dev JWT helper, or interactive login>`
 - **Backend Mutability:** `local-disposable` | `shared-staging` | `mocked`
+- **Proof Capture (`proofCapture`):** `auto` *(recommended: `.png` for simple checks, `.gif` for multi-step flows)* | `screenshot` | `gif` | `video` | `off` (`maxSizeMb: 10`; optional `redactSelectors: none`)
+- **API Client (Optional, Backend):** `bruno` (`mcp+cli`, collection: `<HOME_REPO>/repos/<repo_name>/bruno`, env: `local`) | `insomnia` | `newman` | `none`
 
 ## Pre-Commit Gates (`quality-gate`)
 - **Standards Audit (`standards-audit`):** `enabled` | `disabled`
