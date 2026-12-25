@@ -17,7 +17,7 @@ Create a host-agnostic **Draft** Pull Request or Merge Request following [DOMAIN
 
 1. Load `PROFILE.md` and `WORKSPACE.md` (host, CLI, default target branch, assignee, reviewers, title/flag conventions).
 2. Read the active `TaskSuite` (`TASK.md`, `HANDOFF.md`, including the latest `QualityGateReport`) if present, plus `git status -sb`, current branch, and `git log <target>..HEAD --oneline`.
-3. Verify the working tree is clean, commits exist ahead of the target branch, and zero stray harness files exist in `external-only` repos.
+3. Verify the working tree is clean (`git status -sb`) and commits exist ahead of the target branch. **Reuse** the verified `QualityGateReport` and clean-tree boundary status from `HANDOFF.md` rather than re-running mechanical checks or re-dumping verbose logs; check `git status --short` entries via `node "<HOME_REPO>/core/audit-check.ts" --cwd <repo-path> --target <path>` **only** when invoked standalone without a fresh `QualityGateReport` (Lite fallback: `git status -sb`).
 
 ## 2. Derive Change Request Fields
 

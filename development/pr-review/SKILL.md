@@ -47,9 +47,9 @@ Read [REFERENCE.md](REFERENCE.md) for exact subagent prompts and checklists.
    - **Standards & Maintainability:** Repo conventions, ADRs, minimal-diff discipline, high-signal smells (explicitly separating **Hard Violations** vs. **Judgement Calls**).
    - **Risk, Security & Caller Impact:** Trace callers outside the diff (`git grep`), edge cases, concurrency, auth/IDOR, migrations, performance regressions.
 2. **Executable Verification** *(unless skipped by user)*:
-   - Create an isolated temporary `git worktree` (e.g., `..\.pr-review-tmp-<id>`) checked out to `<ref>` so the user's working tree stays untouched.
-   - Run the repo's verification commands from `PROFILE.md` (typecheck, lint, targeted tests) and audit **test quality**.
-   - Always clean up the worktree afterward (`git worktree remove --force <path>`).
+   - **Full Harness Home Repo (when present):** Delegate isolated worktree setup and mechanical checks to `<HOME_REPO>/core/pr-prepare.ts` (pass `--ref merge-requests/<iid>/head` for GitLab) and `core/verify-runner.ts` (`ast-grep`, typecheck, lint, tests).
+   - **Lite Fallback:** Create an isolated temporary `git worktree` (e.g., `..\.pr-review-tmp-<id>`) checked out to `<ref>` so the user's working tree stays untouched, and run `PROFILE.md` verification commands.
+   - Audit **test quality** and always clean up the worktree afterward (`git worktree remove --force <path>`).
 
 ## 4. Present the `ReviewReport`
 
@@ -58,3 +58,4 @@ Format for fast human review and easy pasting into GitHub/GitLab/Bitbucket:
 2. **Verification Results** — Exact pass/fail outcomes for typecheck, lint, tests, and a brief test-quality note.
 3. **Findings (Hard Violations vs. Judgement Calls)** — Group by severity (`Blocker`, `Should-fix`, `Question`, and high-value `Nit`), cite `file:line`, tag axis (`[Spec]`, `[Risk]`, `[Standards]`, `[Tests]`), explain *why*, note **breaking-change / caller impact** of the suggested change, and provide a minimal fix. Never omit minor judgement calls silently.
 4. **Verdict** — `Approve`, `Approve with minor comments`, or `Request changes`, with a 1-sentence rationale.
+5. **Conditional `compound-learn` Prompt (Non-Blocking):** **Only** when `Blocker`/`Should-fix` findings or real recurring review comments occurred, offer at the end to run **`compound-learn`** so the catch becomes a deterministic rule or check. **Stay silent on clean approvals.**

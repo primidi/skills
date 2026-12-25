@@ -13,18 +13,19 @@ description: >-
 
 Orchestrates pre-commit readiness on the current branch and produces a `QualityGateReport` per [DOMAIN.md](../DOMAIN.md). See [REFERENCE.md](REFERENCE.md) for the Impact Matrix and report format.
 
-## 1. Automated Verification First (Single Run)
+## 1. Automated Verification First (Single Mechanical Runner)
 
-Load `PROFILE.md` (`verificationCommands`, `preCommitGates`, `policyMode`).
-- Run targeted tests → full affected service/module tests → typecheck → lint **once** upfront.
-- Fix any red tests, type errors, or lint errors before invoking the verification pillars (avoids wasted review/probe tokens on broken code).
+Step 1 is the **single mechanical execution point** for the entire pre-commit flow. Load `PROFILE.md` (`verificationCommands`, `preCommitGates`, `policyMode`) and resolve `<HOME_REPO>` (`WORKSPACE.md` `homeRepoPath` or `$AGENT_HOME_ROOT` / `$env:AGENT_HOME_ROOT`):
+- **Full Harness Home Repo (when present):** Run `node "<HOME_REPO>/core/verify-runner.ts" --cwd <repo-path>` (per-repo `verify.mjs`, `ast-grep` rules, typecheck, lint) and check modified/untracked `git status --short` entries with `node "<HOME_REPO>/core/audit-check.ts" --cwd <repo-path> --target <path>` (`external-only` boundary compliance) **once** here.
+- **Lite Fallback:** Run `PROFILE.md` targeted tests -> full affected service/module tests -> typecheck -> lint **once** upfront.
+- Fix any red tests, AST rule violations, type errors, or lint errors before invoking the pillars. Pass this green mechanical summary to Step 2 so the pillars **reuse** it instead of re-running mechanical checks.
 
 ## 2. Run Enabled Verification Pillars
 
-Invoke each enabled pillar from `PROFILE.md` (default: all three enabled; skip irrelevant layers cleanly):
-1. **`standards-audit`** — Parallel Standards + Spec Compliance diff audit (returns `StandardsAuditResult`).
+Invoke each enabled pillar from `PROFILE.md` (default: all three enabled; skip irrelevant layers cleanly), passing Step 1's verified mechanical output so pillars focus strictly on semantic/live verification:
+1. **`standards-audit`** — Parallel semantic Standards + Spec Compliance diff audit (reuses Step 1 mechanical output; returns `StandardsAuditResult`).
 2. **`feature-verify`** — Live feature verification: Browser on `localhost` for Frontend, real HTTP API requests for Backend (returns `FunctionalVerifyResult`).
-3. **`security-audit`** — Security + `external-only` clean-tree audit (returns `SecurityAuditResult`).
+3. **`security-audit`** — Semantic Security + `external-only` clean-tree audit (reuses Step 1 `audit-check.ts` / `ast-grep` output; returns `SecurityAuditResult`).
 
 > **Token Guardrail:** Keep pillar outputs compact (`file:line` evidence, 1-line probe tables, ≤ 350 words per subagent). Skip browser/HTTP probes for layers untouched by the diff.
 
@@ -41,6 +42,7 @@ Invoke each enabled pillar from `PROFILE.md` (default: all three enabled; skip i
    - **Explicitly skip:** High-blast-radius shared refactors, spec-breaking changes, or `[Pre-existing / Out-of-Scope]` findings in untouched baseline files (record `Skipped + reason` as follow-up).
 4. **Targeted Re-Verification:** If any code changed during hardening, re-run only the affected automated checks and affected pillars until clean.
 
-## 4. Emit `QualityGateReport`
+## 4. Emit `QualityGateReport` & Conditional Compounding
 
-Output exact command results, verbatim counts, the 3-state `feature-verify` verdict (with live vs. mocked collaborators), security summary, and the judgement triage table so `task-workflow-and-continuity` can unlock atomic commits and update `HANDOFF.md`.
+1. Output exact command results, verbatim counts, the 3-state `feature-verify` verdict (with live vs. mocked collaborators), security summary, and the judgement triage table so `task-workflow-and-continuity` can unlock atomic commits and update `HANDOFF.md`.
+2. **Conditional `compound-learn` Prompt (Non-Blocking):** Populate `compoundCandidates[]` and briefly offer to run **`compound-learn`** **ONLY** if a real hard violation, failed functional probe, Critical/High security finding, or verification retry occurred during this run. **Stay completely silent on clean runs.**

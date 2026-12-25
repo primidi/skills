@@ -91,13 +91,32 @@ Probe matrix every changed endpoint should cover (where applicable):
 
 ---
 
-## 4. `FunctionalVerifyResult` Output Format
+## 4. Optional `featureMap` Lookup & Repro-First Bug Probe
+
+### Consuming `PROFILE.md` `featureMap`
+When `PROFILE.md` includes a `featureMap` table, map `git diff --name-only` entries directly to affected routes/endpoints before searching the codebase:
+```markdown
+| Feature | Routes / Endpoints | Key Files | Verify Probe |
+| :--- | :--- | :--- | :--- |
+| Billing Invoices | `/invoices`, `GET /api/v1/invoices/:id` | `src/invoices/*`, `web/pages/invoices/*` | `GET /api/v1/invoices/:id` (401/404/200) |
+```
+If a changed file is not listed in `featureMap`, fall back to standard route/controller discovery and optionally suggest adding the entry during `onboard` refresh.
+
+### Repro-First (Fail-Before-Fix) Bug Probe
+For bug fixes where runtime behavior is the failure seam:
+1. **Before fix:** Run the targeted HTTP or Playwright probe and record the failing status/DOM signal (e.g., `500 Internal Server Error` or missing validation state).
+2. **After fix:** Re-run the identical probe and record the passing signal alongside sibling regression probes.
+
+---
+
+## 5. `FunctionalVerifyResult` Output Format
 
 ```markdown
 ### Functional Verification (`feature-verify`)
 - **Verdict:** `PASS (Live)` | `PASS (Ephemeral / Mocked I/O)` | `BLOCKED / PARTIAL`
 - **Layer / Mode:** `<Frontend Tier 1/2/3 | Backend Tier 1/2/3 | Full-Stack>`
 - **Collaborators:** `Live: [...]` | `Mocked: [...]`
+- **Repro Baseline (Optional, Bugs):** `<FAIL before fix (<signal>) -> PASS after fix>`
 - **Results (`<X>/<X>` passed):**
   - `<METHOD /path or /route>` — `<concise observed statuses / states>`
 - **Console / Network Errors:** `<0 / details>` (Frontend) | **Cleanup:** `<server/browser stopped, 0 untracked files>`

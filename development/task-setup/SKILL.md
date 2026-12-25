@@ -19,11 +19,12 @@ Initialize a standardized `TaskSuite` (`TASK.md`, `PLAN.md`, `HANDOFF.md`) for a
 2. Scan sibling `HANDOFF.md` files under `<contextHub>/<feature>/` (if any) to inherit active base branches, shared patterns, and cross-ticket contracts.
 3. Read `PROFILE.md`'s `readOnlyStandards` (e.g., `AGENTS.md`, `.agents/skills/*`, `docs/adr/*`) and any external `GOTCHAS.md` without modifying repo harness files in `external-only` mode.
 
-## 2. Pre-Design Caller Audit & Interactive Grilling
+## 2. Optional Research Pass (RPI), Caller Audit & Grilling
 
 1. **Source Requirements:** Gather ticket metadata/ACs from the configured PM platform, doc tool / local FSD (using `.misc/*` assets if `manual-export-fallback`), hybrid (recommended when both exist), or manual input.
-2. **Caller Audit (`git grep`):** Before proposing changes to any existing function, repository, DTO, or shared module, run `git grep` to identify downstream callers and verify blast radius.
-3. **Structured Intake Grilling:** Surface only genuine ambiguities not settled by `PROFILE.md` or the spec using concise multiple-choice options:
+2. **Optional Read-Only Research Pass (RPI — Complex/Unfamiliar Tickets Only):** When a ticket spans unfamiliar modules or subtle invariants, launch one read-only `research` subagent before drafting `PLAN.md` to emit a compact **`ResearchSummary`** (≤ 300 words: entry points, data/control flow, invariants, existing test seams, and downstream callers). Skip on small or familiar tasks to keep context lean.
+3. **Caller Audit (`git grep`):** Before proposing changes to any existing function, repository, DTO, or shared module, run `git grep` to identify downstream callers and verify blast radius.
+4. **Structured Intake Grilling:** Surface only genuine ambiguities not settled by `PROFILE.md` or the spec using concise multiple-choice options:
    - Task folder destination (`<contextHub>/<feature>/<task_id>/` recommended for cross-repo / `external-only`; repo-local only when `in-repo`).
    - Branching strategy when a multi-repo parent has multiple subtasks in this repo (`feat/<parent_task_id>` + atomic per-subtask commits vs. per-subtask branches).
    - Edge-case HTTP/UI behavior, validation strictness, or ambiguous contract rules.
@@ -33,7 +34,7 @@ Initialize a standardized `TaskSuite` (`TASK.md`, `PLAN.md`, `HANDOFF.md`) for a
 Create three files in the confirmed task folder:
 
 1. **`TASK.md`** — Canonical source of truth: ticket metadata & URL, description, Acceptance Criteria checkboxes, spec/FSD/asset links, API/schema summary, and layer-divided Subtask Registry (BE / FE / Mobile).
-2. **`PLAN.md`** — Technical blueprint: goal & minimal-change strategy, `git grep` caller audit summary, subtask roadmap, target files/diffs, and verification plan (`PROFILE.md` commands + `quality-gate` pillars).
+2. **`PLAN.md`** — Technical blueprint: goal & minimal-change strategy, optional `ResearchSummary`, `git grep` caller audit summary, vertical tracer-bullet slice roadmap (for cross-layer ACs), target files/diffs, and verification plan (`PROFILE.md` commands + `quality-gate` pillars).
 3. **`HANDOFF.md`** — Live session tracker: active branch, base/target branch, subtask progress matrix (Status, Commit SHA, Verified), `QualityGateReport` / `MergeSyncReport` slots, PR/MR link slot, blockers, and immediate next action.
 
 ## 4. Plan Approval Gate & Branch Proposal

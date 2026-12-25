@@ -15,9 +15,11 @@ description: >-
 
 Stateless Domain Service that literally exercises changed features and emits a `FunctionalVerifyResult` per [DOMAIN.md](../DOMAIN.md). See [REFERENCE.md](REFERENCE.md) for the external Playwright template, browser prompt, Backend runner pattern, and output format.
 
-## 1. Detect Layer & Build Probe Matrix
+## 1. Detect Layer, `featureMap` & Build Probe Matrix
 
-Read `WORKSPACE.md` (`externalPlaywrightPath`), `PROFILE.md` (`runtimeVerify`, `policyMode`), `TASK.md` ACs, and `git diff --name-only <base>...HEAD` (+ working tree):
+Read `WORKSPACE.md` (`externalPlaywrightPath`), `PROFILE.md` (`runtimeVerify`, optional `featureMap`, `policyMode`), `TASK.md` ACs, and `git diff --name-only <base>...HEAD` (+ working tree):
+- **`featureMap` Fast-Path:** If `PROFILE.md` defines `featureMap` (`feature` -> `routes/endpoints` -> `files` -> `verifyProbe`), match changed files against it first to pinpoint affected routes, endpoints, and starter probes without scanning the whole repo.
+- **Repro-First Bug Mode (Fail-Before-Fix):** When verifying a bug fix (from `bug-diagnose` or `task-workflow-and-continuity`), optionally run the targeted probe **before** patching code to capture the failing baseline, then re-run after the fix to prove `FAIL -> PASS`.
 - **Frontend files changed:** Plan affected `localhost` routes + AC user flows.
 - **Backend files changed:** Plan every changed and adjacent affected HTTP endpoint (`METHOD /path`) + status/envelope scenarios.
 - **Full-Stack:** Run **Backend first**, then **Frontend**.

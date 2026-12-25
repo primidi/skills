@@ -26,6 +26,7 @@ Store in `<HOME_REPO>/WORKSPACE.md` or `<CONTEXT_HUB>/WORKSPACE.md`:
 ## Storage & Policy
 - **Context Hub:** `<path-to-shared-context-folder>`
 - **Home Repo:** `<path-to-home-repo or none>`
+- **Home Repo Env Var:** `AGENT_HOME_ROOT` *(or custom env var configured via `home-repo-init`)*
 - **External Playwright Path:** `<path-to-external-playwright-dir e.g. <HOME_REPO>/tools/playwright or none>`
 - **Default Policy Mode:** `external-only` | `in-repo`
 
@@ -90,6 +91,19 @@ Store in `<HOME_REPO>/repos/<repo_name>/PROFILE.md`, `<CONTEXT_HUB>/_repos/<repo
 - **Standards Audit (`standards-audit`):** `enabled` | `disabled`
 - **Feature Verify (`feature-verify`):** `enabled` | `disabled`
 - **Security Audit (`security-audit`):** `enabled` | `disabled`
+
+## Agent-Readiness Scorecard *(Optional — Populated by `repo-readiness`)*
+- **Build & Typecheck:** `Green` | `Yellow` | `Red` — `<note>`
+- **Testability (`< 10s` targeted):** `Green` | `Yellow` | `Red` — `<note>`
+- **Static Analysis:** `Green` | `Yellow` | `Red` — `<note>`
+- **Runtime Proof:** `Green` | `Yellow` | `Red` — `<note>`
+- **Footguns:** `<env vars, sacred dirs, flaky tests or none>`
+- **Existing Harness Drift:** `<accurate / stale items overridden externally / rules promoted to ast-grep or none>`
+
+## Feature Map *(Optional — Speeds up `feature-verify` & `bug-diagnose`)*
+| Feature / Domain | Route(s) / Endpoint(s) | Key Source Files | Verify Probe |
+| :--- | :--- | :--- | :--- |
+| `<feature-name>` | `<e.g. GET /api/v1/items or /items>` | `<src/...>` | `<e.g. 200 list + 401 unauth>` |
 
 ## Repo-Specific Overrides
 - *(Leave empty if inheriting all conventions from `WORKSPACE.md`, or list overrides here.)*

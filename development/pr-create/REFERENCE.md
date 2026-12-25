@@ -8,9 +8,9 @@ Use these title rules, host CLI commands, and description template with [SKILL.m
 
 | Scenario | Raw Ticket / Subtasks | Derived Title |
 | :--- | :--- | :--- |
-| Single-repo parent task | `[KSI][BE] ADMBPR - API List Bukti Potong Pajak per Deposan` (`14znrcgva3u`) | `feat: bukti potong pajak list per deposan #14znrcgva3u` |
+| Single-repo parent task | `[APP][BE] Billing - API List Monthly Invoices` (`1001`) | `feat: list monthly invoices api #1001` |
 | Multi-repo parent (1 BE subtask) | Parent has `BE:` + `FE:`; subtask is `BE: add rate-limit guard` (`abc123`) | `enhance: add rate-limit guard #abc123` |
-| Multi-repo parent (multiple coupled BE subtasks) | `BE: API Detail` (`14znrcgva41`) + `BE: API Download` (`14znrcgva42`) under parent `14znrcgva3w` | `feat: detail dan unduh bukti potong pajak #14znrcgva3w` |
+| Multi-repo parent (multiple coupled BE subtasks) | `BE: Invoice Detail API` (`1002`) + `BE: Invoice Download API` (`1003`) under parent `1004` | `feat: invoice detail and download apis #1004` |
 | Multiple mixed-type subtasks in same repo | `fix` null crash + `enhance` validation under `xyz789` | `enhance: harden validation and handle null input #xyz789` |
 
 ---

@@ -30,7 +30,7 @@ Stateless Domain Service that merges an updated target branch safely and emits a
 ## 3. Cross-Boundary Verification
 
 Before committing the merge:
-1. Run targeted + service tests, typecheck, and lint across **both** our modified modules **and** the incoming affected modules/services.
+1. **Single Mechanical Pass on Merged Tree:** Because the merge introduces incoming code that has not passed `quality-gate` Step 1 yet, run mechanical verification **once** across the merged tree — `node "<HOME_REPO>/core/verify-runner.ts" --cwd <repo-path>` + checking `git status --short` entries via `node "<HOME_REPO>/core/audit-check.ts" --cwd <repo-path> --target <path>` in Full Harness repos, or `PROFILE.md` targeted + service tests, typecheck, and lint across **both** our modified modules **and** the incoming affected modules/services in Lite repos.
 2. Run **`feature-verify`** on our affected endpoints/routes, explicitly probing any **incoming contract shape** discovered in Step 1.
 3. Run a **Merge Integrity & Security Review** subagent (`research`, ≤ 350 words) over `git diff --cached` using [REFERENCE.md](REFERENCE.md) to verify zero dropped hunks, zero conflict markers, and intact security controls.
 
