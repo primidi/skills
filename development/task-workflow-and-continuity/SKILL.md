@@ -31,7 +31,7 @@ Governs multi-session implementation, pre-commit gating, atomic commits, and cle
 
 Before running `git commit`:
 
-1. **Run `quality-gate`:** Invoke `quality-gate` to execute automated checks (delegating mechanical checks to `<HOME_REPO>/core/verify-runner.ts`, `audit-check.ts`, and `ast-grep` when a Full Harness Home Repo is present, or `PROFILE.md` commands in Lite repos), the enabled modular pillars (`standards-audit`, `feature-verify`, `security-audit`), and transparent judgement triage. Do **not** commit until `QualityGateReport` is green (or any blocked item is explicitly accepted by the user).
+1. **Run `quality-gate`:** Invoke `quality-gate` to execute automated checks (delegating mechanical checks to `<HOME_REPO>/core/verify-runner.ts`, `audit-check.ts`, and `ast-grep` when a Full Harness Home Repo is present, or `PROFILE.md` commands in Lite repos), the enabled modular pillars (`standards-audit`, `feature-verify`, `security-audit`, plus risk-triggered `formal-verify`), and transparent judgement triage. Do **not** commit until `QualityGateReport` is green (or any blocked item is explicitly accepted by the user).
 2. **Atomic Commits & Hook Discipline:**
    - Split commits cleanly per subtask (`<type>: <summary> #<subtask_id>`), plus an optional dedicated hardening commit (`#<parent_task_id>`) when hardening spans subtasks.
    - Always let repo pre-commit hooks (`husky` / `lint-staged`) execute—never bypass them (`--no-verify` prohibited).

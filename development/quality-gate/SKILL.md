@@ -2,8 +2,9 @@
 name: quality-gate
 description: >-
   Coordinates pre-commit verification on local branch changes by running
-  automated checks, orchestrating three modular pillars (standards-audit,
-  feature-verify, security-audit), disclosing all minor judgement calls,
+  automated checks, orchestrating modular verification pillars
+  (standards-audit, feature-verify, security-audit, and opt-in risk-triggered
+  formal-verify), disclosing all minor judgement calls,
   running a 3-point breaking-change impact matrix before hardening, and
   re-verifying affected checks. Use before committing local changes or when the
   user asks to verify readiness before commit or push.
@@ -22,10 +23,11 @@ Step 1 is the **single mechanical execution point** for the entire pre-commit fl
 
 ## 2. Run Enabled Verification Pillars
 
-Invoke each enabled pillar from `PROFILE.md` (default: all three enabled; skip irrelevant layers cleanly), passing Step 1's verified mechanical output so pillars focus strictly on semantic/live verification:
+Invoke each enabled pillar from `PROFILE.md` (default: first three enabled, `formal-verify` set to `auto`; skip irrelevant layers cleanly), passing Step 1's verified mechanical output so pillars focus strictly on semantic/live verification:
 1. **`standards-audit`** — Parallel semantic Standards + Spec Compliance diff audit (reuses Step 1 mechanical output; returns `StandardsAuditResult`).
 2. **`feature-verify`** — Live feature verification: Browser on `localhost` for Frontend, real HTTP API requests for Backend (returns `FunctionalVerifyResult`).
 3. **`security-audit`** — Semantic Security + `external-only` clean-tree audit (reuses Step 1 `audit-check.ts` / `ast-grep` output; returns `SecurityAuditResult`).
+4. **`formal-verify` (Risk-Triggered / Opt-In)** — Runs only when `PROFILE.md` `criticalPaths`, `PLAN.md` lock, or the 5-signal risk rubric matches (money math, 3+ state machines, concurrency/dual-DB sync, security/privacy boundaries, untrusted parsers); auto-skips (`SKIPPED`) on routine UI/CRUD (returns `FormalVerifyResult`).
 
 > **Token Guardrail:** Keep pillar outputs compact (`file:line` evidence, 1-line probe tables, ≤ 350 words per subagent). Skip browser/HTTP probes for layers untouched by the diff.
 
@@ -37,7 +39,7 @@ Invoke each enabled pillar from `PROFILE.md` (default: all three enabled; skip i
    - **(b) Spec / FSD Contract** (response shape, status codes, UI contract)
    - **(c) Repo-Wide Callers** (`git grep` downstream consumers)
 3. **Selective Hardening:**
-   - **Must fix:** All hard standard violations, spec bugs, failed functional probes, and Critical/High security findings.
+   - **Must fix:** All hard standard violations, spec bugs, failed functional probes, formal verification `COUNTEREXAMPLE`s, and Critical/High security findings.
    - **Apply only if safe & non-breaking:** Minor judgement calls that pass all 3 impact checks with low blast radius.
    - **Explicitly skip:** High-blast-radius shared refactors, spec-breaking changes, or `[Pre-existing / Out-of-Scope]` findings in untouched baseline files (record `Skipped + reason` as follow-up).
 4. **Targeted Re-Verification:** If any code changed during hardening, re-run only the affected automated checks and affected pillars until clean.
@@ -45,4 +47,4 @@ Invoke each enabled pillar from `PROFILE.md` (default: all three enabled; skip i
 ## 4. Emit `QualityGateReport` & Conditional Compounding
 
 1. Output exact command results, verbatim counts, the 3-state `feature-verify` verdict (with live vs. mocked collaborators), security summary, and the judgement triage table so `task-workflow-and-continuity` can unlock atomic commits and update `HANDOFF.md`.
-2. **Conditional `compound-learn` Prompt (Non-Blocking):** Populate `compoundCandidates[]` and briefly offer to run **`compound-learn`** **ONLY** if a real hard violation, failed functional probe, Critical/High security finding, or verification retry occurred during this run. **Stay completely silent on clean runs.**
+2. **Conditional `compound-learn` Prompt (Non-Blocking):** Populate `compoundCandidates[]` and briefly offer to run **`compound-learn`** **ONLY** if a real hard violation, failed functional probe, formal `COUNTEREXAMPLE`, Critical/High security finding, or verification retry occurred during this run. **Stay completely silent on clean runs.**

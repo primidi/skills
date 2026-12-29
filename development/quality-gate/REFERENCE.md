@@ -44,6 +44,7 @@ Keep compact so it pastes cleanly into `HANDOFF.md` and `pr-create`:
 - **Feature Verify (`feature-verify`):** `<PASS (Live) | PASS (Ephemeral / Mocked I/O) | BLOCKED / PARTIAL>` — `<X/X probes or flows passed; Live: [...]; Mocked: [...]>`
 - **Evidence Artifacts (Optional, from `feature-verify`):** `<label (type): <localPath> | none>`
 - **Security & Boundary (`security-audit`):** `<0 Critical/High findings; external-only clean tree: PASS>`
+- **Formal Verify (`formal-verify`):** `<PROVED | BOUNDED_PASS (<bounds>) | COUNTEREXAMPLE | SKIPPED (<reason>)>` — `<engine + invariants checked or N/A>`
 - **Judgement Triage:**
   - `<finding>` → `Applied` / `Skipped (<reason>)`
 - **Re-verified After Hardening:** `Yes (<checks re-run>)` | `N/A (no hardening edits)`

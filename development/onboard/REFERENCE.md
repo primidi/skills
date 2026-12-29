@@ -97,6 +97,12 @@ Store in `<HOME_REPO>/repos/<repo_name>/PROFILE.md`, `<CONTEXT_HUB>/_repos/<repo
 - **Standards Audit (`standards-audit`):** `enabled` | `disabled`
 - **Feature Verify (`feature-verify`):** `enabled` | `disabled`
 - **Security Audit (`security-audit`):** `enabled` | `disabled`
+- **Formal Verify (`formal-verify`):** `auto` *(recommended: risk-triggered only)* | `enabled` | `disabled`
+
+## Formal Verification (`formal-verify`, Optional)
+- **Preferred Engines:** `<fast-check, z3, quint or none>`
+- **Critical Paths:** `<globs e.g. **/interest/**, **/ledger/**, src/core/parser/** or none>`
+- **Spec Directory:** `<e.g. <HOME_REPO>/repos/<repo_name>/formal (external-only) or specs/formal (in-repo)>`
 
 ## Agent-Readiness Scorecard *(Optional — Populated by `repo-readiness`)*
 - **Build & Typecheck:** `Green` | `Yellow` | `Red` — `<note>`

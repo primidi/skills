@@ -34,11 +34,12 @@ Initialize a standardized `TaskSuite` (`TASK.md`, `PLAN.md`, `HANDOFF.md`) for a
 Create three files in the confirmed task folder:
 
 1. **`TASK.md`** — Canonical source of truth: ticket metadata & URL, description, Acceptance Criteria checkboxes, spec/FSD/asset links, API/schema summary, and layer-divided Subtask Registry (BE / FE / Mobile).
-2. **`PLAN.md`** — Technical blueprint: goal & minimal-change strategy, optional `ResearchSummary`, `git grep` caller audit summary, vertical tracer-bullet slice roadmap (for cross-layer ACs), target files/diffs, and verification plan (`PROFILE.md` commands + `quality-gate` pillars).
+2. **`PLAN.md`** — Technical blueprint: goal & minimal-change strategy, optional `ResearchSummary`, `git grep` caller audit summary, vertical tracer-bullet slice roadmap (for cross-layer ACs), target files/diffs, a 1-line **`Formal Verification`** decision (`YES (<engine> — <reason>)` | `SKIP (<reason>)` using `formal-verify`'s 3-layer gate), and verification plan (`PROFILE.md` commands + `quality-gate` pillars).
 3. **`HANDOFF.md`** — Live session tracker: active branch, base/target branch, subtask progress matrix (Status, Commit SHA, Verified), `QualityGateReport` / `MergeSyncReport` slots, PR/MR link slot, blockers, and immediate next action.
 
 ## 4. Plan Approval Gate & Branch Proposal
 
+- If `PLAN.md` marks `Formal Verification: YES` for a multi-step state machine, concurrency/dual-DB sync, or critical financial/permission rule, offer a quick Design-Mode **`formal-verify`** pass (`Quint` / `Z3`) before finalizing `PLAN.md` so design flaws are fixed pre-code.
 - Present `PLAN.md` and confirmed decisions for **explicit user approval** before editing production code; revise strictly on user comments.
 - Propose a git branch following `PROFILE.md` / `WORKSPACE.md` (no slug enrichment).
 - Once approved and scaffolded, hand off execution to `task-workflow-and-continuity`.
